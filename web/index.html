@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>che-webapp</title>
+  <!-- All URLs are relative: behind the Che gateway the page is served from a
+       path prefix such as /<user>/<workspace>/3100/. -->
+  <link rel="stylesheet" href="static/vendor/xterm/xterm.css">
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <main id="hello">
+    <p class="eyebrow">che-webapp</p>
+    <h1>Hello World</h1>
+    <p class="lead">
+      This page is served by a tiny Go server running inside your dev
+      container. It is the &ldquo;editor&rdquo; of this workspace.
+    </p>
+    <button id="open-terminal" type="button" class="primary">Open Terminal</button>
+    <noscript><p class="note">The terminal needs JavaScript.</p></noscript>
+  </main>
+
+  <section id="terminal-view" hidden>
+    <header>
+      <span class="title">Terminal</span>
+      <span id="status" class="status" data-state="connecting" role="status">connecting</span>
+      <span class="spacer"></span>
+      <button id="reconnect" type="button" hidden>Reconnect</button>
+      <button id="close-terminal" type="button">Close</button>
+    </header>
+    <div id="terminal"></div>
+  </section>
+
+  <script src="static/vendor/xterm/xterm.js"></script>
+  <script src="static/vendor/xterm/addon-fit.js"></script>
+  <script src="static/app.js"></script>
+</body>
+</html>
