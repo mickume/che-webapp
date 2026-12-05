@@ -1,0 +1,89 @@
+# Editor definition for Eclipse Che / Red Hat Dev Spaces.
+#
+# The editor ID is <publisher>/<name>/<version>: che-incubator/che-webapp/0.1.0
+#
+# How it gets into a workspace:
+#   1. preStart:  the "che-webapp-injector" init container copies the server
+#                 binary to the "chewebapp" volume.
+#   2. The "che-webapp-runtime" component is not started as a container of its
+#      own: because of the container-contribution attribute its volume mounts,
+#      endpoints, environment and resources are merged into the user's dev
+#      container.
+#   3. postStart: the server is started inside the dev container.
+schemaVersion: 2.2.2
+metadata:
+  name: che-webapp
+  displayName: Che Web App
+  description: A Hello World page with a browser terminal instead of a full IDE
+  tags:
+    - Tech-Preview
+  attributes:
+    publisher: che-incubator
+    version: 0.1.0
+    title: Che Web App - a Hello World page with a browser terminal
+    repository: https://github.com/che-incubator/che-webapp
+    firstPublicationDate: '2026-12-05'
+    iconMediatype: image/svg+xml
+    iconData: |
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+        <rect x="4" y="10" width="56" height="44" rx="6" fill="#11151c"/>
+        <path d="M16 24l10 8-10 8" fill="none" stroke="#4cc38a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M32 40h16" stroke="#d7dce5" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+commands:
+  - id: init-che-webapp
+    apply:
+      component: che-webapp-injector
+  - id: start-che-webapp
+    exec:
+      component: che-webapp-runtime
+      commandLine: nohup /chewebapp/entrypoint.sh > /chewebapp/entrypoint-logs.txt 2>&1 &
+events:
+  preStart:
+    - init-che-webapp
+  postStart:
+    - start-che-webapp
+components:
+  - name: chewebapp
+    volume: {}
+  - name: che-webapp-injector
+    container:
+      image: quay.io/che-incubator/che-webapp:next
+      command:
+        - /entrypoint-init.sh
+      memoryLimit: 128Mi
+      memoryRequest: 32Mi
+      cpuLimit: 500m
+      cpuRequest: 30m
+      volumeMounts:
+        - name: chewebapp
+          path: /chewebapp
+  - name: che-webapp-runtime
+    attributes:
+      app.kubernetes.io/component: che-webapp-runtime
+      app.kubernetes.io/part-of: che-webapp.eclipse.org
+      controller.devfile.io/container-contribution: true
+    container:
+      # Only used if the workspace has no dev container to contribute to.
+      image: quay.io/che-incubator/che-webapp:next
+      memoryLimit: 256Mi
+      memoryRequest: 64Mi
+      cpuLimit: '1'
+      cpuRequest: 100m
+      volumeMounts:
+        - name: chewebapp
+          path: /chewebapp
+      endpoints:
+        - name: che-webapp
+          targetPort: 3100
+          exposure: public
+          secure: true
+          protocol: https
+          attributes:
+            type: main
+            cookiesAuthEnabled: true
+            urlRewriteSupported: true
+            discoverable: false
+      env:
+        - name: WEBAPP_PORT
+          value: '3100'
